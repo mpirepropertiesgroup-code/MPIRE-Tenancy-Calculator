@@ -163,7 +163,7 @@ footer{text-align:center;color:#818793;font-size:11px;padding:0 15px 25px}
       <div class="field"><label for="copies">Bilangan salinan (copy)</label><input id="copies" type="number" min="0" step="1" value="1"></div>
       <div class="field"><label for="copyDuty">Caj stamping setiap copy (RM)</label><input id="copyDuty" type="number" min="0" step="0.01" value="10"></div>
     </div>
-    <small class="hint">Tetapan awal: Professional fee RM200 + SST 8%; stamping original mengikut duti setem automatik; stamping 1 copy RM10; miscellaneous RM50. Nilai caj boleh diubah jika perlu.</small>
+    <small class="hint">Caj professional fee, SST, salinan dan miscellaneous ialah tetapan anggaran firma/pengguna, bukan kadar fi yang ditetapkan oleh LHDN. Sahkan caj sebenar dengan firma guaman.</small>
   </div>
 </section>
 
@@ -176,14 +176,14 @@ footer{text-align:center;color:#818793;font-size:11px;padding:0 15px 25px}
   <div class="rowline"><span>Deposit / caj lain</span><strong id="rOther">RM 0.00</strong></div>
   <div class="rowline subtotal"><span>Jumlah deposit & sewa awal</span><strong id="rRentalTotal">RM 0.00</strong></div>
   <div class="rowline"><span>Stamping Tenancy Agreement (Original)</span><strong id="rStamp">RM 0.00</strong></div>
-  <div class="rowline"><span>Stamping Tenancy Agreement (Copy)</span><strong id="rCopies">RM 10.00</strong></div>
+  <div class="rowline"><span>Stamping counterpart / copy (anggaran)</span><strong id="rCopies">RM 10.00</strong></div>
   <div class="rowline"><span>Miscellaneous</span><strong id="rDisburse">RM 50.00</strong></div>
   <div class="rowline"><span>Professional fee</span><strong id="rFee">RM 200.00</strong></div>
   <div class="rowline"><span>SST (8%)</span><strong id="rSst">RM 16.00</strong></div>
   <div class="rowline subtotal"><span>Jumlah kos dokumentasi</span><strong id="rDocTotal">RM 0.00</strong></div>
   <div class="rowline grand"><span>JUMLAH KESELURUHAN</span><strong id="rGrand">RM 0.00</strong></div>
   <div class="actions"><button class="primary" onclick="window.print()">Cetak / Simpan PDF</button><button class="secondary" onclick="resetCalc()">Reset</button></div>
-  <p class="note">Peringatan: Ini ialah kalkulator anggaran untuk rujukan awal, bukan sebut harga rasmi atau nasihat guaman. Pengiraan duti setem tertakluk kepada instrumen, tempoh, pengecualian dan kadar LHDN yang berkuat kuasa. Deposit dan fi hendaklah disahkan dengan owner, tenant atau firma guaman.</p>
+  <p class="note">Peringatan: Ini ialah kalkulator anggaran untuk rujukan awal, bukan sebut harga rasmi atau nasihat guaman. Anggaran duti setem sewaan menggunakan struktur kadar Jadual Pertama, Item 49, Akta Setem 1949 (RM1/RM2/RM3/RM4 bagi setiap RM250 atau sebahagiannya, mengikut tempoh). Pengesahan akhir tertakluk kepada instrumen sebenar, pengecualian/remisi dan taksiran LHDN. Caj professional fee, SST, salinan dan miscellaneous bukan kadar duti setem LHDN dan perlu disahkan dengan firma guaman.</p>
 </aside>
 </main>
 <footer>© MPIRE PROPERTIES · TRUST • VALUE • RESULTS</footer>
@@ -196,8 +196,10 @@ function calculate(){
  const rent=val('rent'), annual=rent*12, exemption=2400;
  const taxable=Math.max(0,annual-exemption);
  const termYears=val('term');
- // Kadar automatik mengikut tempoh yang dimasukkan.
- const rate=termYears<=1?1:(termYears<=3?2:(termYears<=5?4:5));
+ // Kadar duti setem sewaan: Jadual Pertama, Item 49, Akta Setem 1949.
+ // RM1 / RM2 / RM3 / RM4 bagi setiap RM250 atau sebahagiannya,
+ // mengikut tempoh sewaan. Semakan instrumen/pengecualian khusus masih diperlukan.
+ const rate=termYears<=1?1:(termYears<=3?2:(termYears<=5?3:4));
  const units=taxable>0?Math.ceil(taxable/250):0;
  const stamp=units*rate;
  const advance=rent*val('advance'),security=rent*val('security'),utility=val('utility'),other=val('otherDeposit');
