@@ -205,7 +205,9 @@ function calculate(){
  const advance=rent*val('advance'),security=rent*val('security'),utility=val('utility'),other=val('otherDeposit');
  const rental=advance+security+utility+other;
  const fee=val('fee'),sst=fee*val('sst')/100,dis=val('disburse'),copies=val('copies')*val('copyDuty');
- // Original stamping is the full calculated stamp duty and is included once.\n // Additional copy charges are separate and included only via copies × copyDuty.\n const docs=stamp+copies+dis+fee+sst,grand=rental+docs;
+ // Original stamping is the full calculated stamp duty and is included once.
+ // Additional copy charges are separate and included only via copies × copyDuty.
+ const docs=stamp+copies+dis+fee+sst,grand=rental+docs;
  const values={grandTop:grand,rAdvance:advance,rSecurity:security,rUtility:utility,rOther:other,rRentalTotal:rental,rStamp:stamp,rCopies:copies,rFee:fee,rSst:sst,rDisburse:dis,rDocTotal:docs,rGrand:grand};
  for(const [id,n] of Object.entries(values))document.getElementById(id).textContent=money(n);
 }
@@ -217,7 +219,15 @@ function resetCalc(){
  document.getElementById('disburse').value=50;document.getElementById('copies').value=1;
  document.getElementById('copyDuty').value=10;calculate();
 }
-ids.forEach(id=>document.getElementById(id).addEventListener('input',calculate));
+// Bind every calculator input and recalculate on typing, changing values, or selecting options.
+ids.forEach(id=>{
+ const field=document.getElementById(id);
+ if(field){
+  field.addEventListener('input',calculate);
+  field.addEventListener('change',calculate);
+ }
+});
+document.addEventListener('DOMContentLoaded',calculate);
 calculate();
 </script>
 </body>
