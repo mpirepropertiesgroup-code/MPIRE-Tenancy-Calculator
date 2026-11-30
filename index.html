@@ -160,8 +160,8 @@ footer{text-align:center;color:#818793;font-size:11px;padding:0 15px 25px}
       <div class="field"><label for="fee">Professional fee (RM)</label><input id="fee" type="number" min="0" step="0.01" value="200"></div>
       <div class="field"><label for="sst">SST (%)</label><input id="sst" type="number" min="0" max="100" step="0.1" value="8"></div>
       <div class="field"><label for="disburse">Miscellaneous (RM)</label><input id="disburse" type="number" min="0" step="0.01" value="50"></div>
-      <div class="field"><label for="copies">Bilangan salinan tambahan (copy)</label><input id="copies" type="number" min="0" step="1" value="1"></div>
-      <div class="field"><label for="copyDuty">Caj setiap salinan tambahan (RM)</label><input id="copyDuty" type="number" min="0" step="0.01" value="10"></div>
+      <div class="field"><label for="copies">Bilangan copy tambahan (selepas 1 copy termasuk)</label><input id="copies" type="number" min="0" step="1" value="0"></div>
+      <div class="field"><label for="copyDuty">Duti setiap copy tambahan (RM)</label><input id="copyDuty" type="number" min="0" step="0.01" value="10"></div>
     </div>
     <small class="hint">Caj professional fee, SST, salinan dan miscellaneous ialah tetapan anggaran firma/pengguna, bukan kadar fi yang ditetapkan oleh LHDN. Sahkan caj sebenar dengan firma guaman.</small>
   </div>
@@ -175,15 +175,15 @@ footer{text-align:center;color:#818793;font-size:11px;padding:0 15px 25px}
   <div class="rowline"><span>Deposit utiliti</span><strong id="rUtility">RM 0.00</strong></div>
   <div class="rowline"><span>Deposit / caj lain</span><strong id="rOther">RM 0.00</strong></div>
   <div class="rowline subtotal"><span>Jumlah deposit & sewa awal</span><strong id="rRentalTotal">RM 0.00</strong></div>
-  <div class="rowline"><span>Stamping Tenancy Agreement (Original) – Jumlah duti setem LHDN</span><strong id="rStamp">RM 0.00</strong></div>
-  <div class="rowline"><span>Stamping Tenancy Agreement (Copy) – Salinan tambahan</span><strong id="rCopies">RM 10.00</strong></div>
+  <div class="rowline"><span>Stamping Tenancy Agreement (Original) – termasuk 1 copy</span><strong id="rStamp">RM 0.00</strong></div>
+  <div class="rowline"><span>Stamping Tenancy Agreement (Copy) – tambahan selain 1 copy</span><strong id="rCopies">RM 10.00</strong></div>
   <div class="rowline"><span>Miscellaneous</span><strong id="rDisburse">RM 50.00</strong></div>
   <div class="rowline"><span>Professional fee</span><strong id="rFee">RM 200.00</strong></div>
   <div class="rowline"><span>SST (8%)</span><strong id="rSst">RM 16.00</strong></div>
   <div class="rowline subtotal"><span>Jumlah kos dokumentasi</span><strong id="rDocTotal">RM 0.00</strong></div>
   <div class="rowline grand"><span>JUMLAH KESELURUHAN</span><strong id="rGrand">RM 0.00</strong></div>
   <div class="actions"><button class="primary" onclick="window.print()">Cetak / Simpan PDF</button><button class="secondary" onclick="resetCalc()">Reset</button></div>
-  <p class="note">Peringatan: Ini ialah kalkulator anggaran untuk rujukan awal, bukan sebut harga rasmi atau nasihat guaman. Anggaran duti setem sewaan menggunakan struktur kadar Jadual Pertama, Item 49, Akta Setem 1949 (RM1/RM2/RM3/RM4 bagi setiap RM250 atau sebahagiannya, mengikut tempoh). Pengesahan akhir tertakluk kepada instrumen sebenar, pengecualian/remisi dan taksiran LHDN. Caj professional fee, SST, salinan dan miscellaneous bukan kadar duti setem LHDN dan perlu disahkan dengan firma guaman.</p>
+  <p class="note">Peringatan: Ini ialah kalkulator anggaran untuk rujukan awal, bukan sebut harga rasmi atau nasihat guaman. Anggaran duti setem ini menggunakan formula contoh EasyLaw yang diberikan: sewa bulanan × 12 ÷ RM250 × RM3, kemudian tambah RM10 untuk satu copy yang termasuk. Kadar RM3 diambil daripada contoh tempoh 2 tahun dan belum disahkan untuk tempoh lain; semak taksiran akhir melalui LHDN/e-Stamp. Caj professional fee, SST, salinan dan miscellaneous bukan kadar duti setem LHDN dan perlu disahkan dengan firma guaman.</p>
 </aside>
 </main>
 <footer>© MPIRE PROPERTIES · TRUST • VALUE • RESULTS</footer>
@@ -193,15 +193,15 @@ const ids=['rent','term','advance','security','utility','otherDeposit','fee','ss
 const val=id=>Math.max(0,Number(document.getElementById(id).value)||0);
 const money=n=>'RM '+(Number(n)||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
 function calculate(){
- const rent=val('rent'), annual=rent*12, exemption=2400;
- const taxable=Math.max(0,annual-exemption);
+ const rent=val('rent'), annual=rent*12;
  const termYears=val('term');
- // Kadar duti setem sewaan: Jadual Pertama, Item 49, Akta Setem 1949.
- // RM1 / RM2 / RM3 / RM4 bagi setiap RM250 atau sebahagiannya,
- // mengikut tempoh sewaan. Semakan instrumen/pengecualian khusus masih diperlukan.
- const rate=termYears<=1?1:(termYears<=3?2:(termYears<=5?3:4));
- const units=taxable>0?Math.ceil(taxable/250):0;
- const stamp=units*rate;
+ // Mengikut contoh EasyLaw yang diberikan pengguna:
+ // Sewa tahunan ÷ RM250 × RM3. Tambah RM10 untuk satu copy yang telah termasuk.
+ // Kadar RM3 disalin daripada contoh tempoh 2 tahun; bukan pengesahan kadar bagi semua tempoh.
+ const rate=3;
+ const baseStamp=(annual/250)*rate;
+ const includedCopy=10;
+ const stamp=baseStamp+includedCopy;
  const advance=rent*val('advance'),security=rent*val('security'),utility=val('utility'),other=val('otherDeposit');
  const rental=advance+security+utility+other;
  const fee=val('fee'),sst=fee*val('sst')/100,dis=val('disburse'),copies=val('copies')*val('copyDuty');
@@ -216,7 +216,7 @@ function resetCalc(){
  document.getElementById('advance').value=1;document.getElementById('security').value=2;
  document.getElementById('utility').value=1100;document.getElementById('otherDeposit').value=0;
  document.getElementById('fee').value=200;document.getElementById('sst').value=8;
- document.getElementById('disburse').value=50;document.getElementById('copies').value=1;
+ document.getElementById('disburse').value=50;document.getElementById('copies').value=0;
  document.getElementById('copyDuty').value=10;calculate();
 }
 // Bind every calculator input and recalculate on typing, changing values, or selecting options.
